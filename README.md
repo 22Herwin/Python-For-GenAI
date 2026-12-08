@@ -15,10 +15,15 @@ Struktur folder mengikuti pembagian phase di buku:
 | Phase 1 - Python Core for AI | `Phase01_Python_Core_for_AI/` | Module 01-05 |
 | Phase 2 - LLM APIs & Prompting | `Phase02_LLM_APIs_Prompting/` | Module 06-08 |
 | Phase 3 - GenAI Libraries | `Phase03_GenAI_Libraries/` | Module 09-14 |
+| Phase 4 - RAG & Memory Systems | `Phase04_RAG_Memory_Systems/` | Module 15-17 |
+| Phase 5 - Deployment & Production | `Phase05_Deployment_Production/` | Module 18-20 |
+| Phase 6 - Portfolio Projects | `Phase06_Portfolio_Projects/` | Project 01-03 |
 
 Selain Phase 1, repository ini juga menyertakan pengerjaan **Phase 2 - LLM APIs & Prompting (Module 06-08)** di folder `Phase02_LLM_APIs_Prompting/` sebagai pengembangan lanjutan: Module 06 (Anthropic & OpenAI API), Module 07 (Prompt Engineering), dan Module 08 (Embeddings & Semantic Search).
 
 **Phase 3 - GenAI Libraries (Module 09-14)** juga sudah ditulis, semuanya ada di folder `Phase03_GenAI_Libraries/`: Module 09 (LangChain), Module 10 (LlamaIndex), Module 11 (Vector Databases: ChromaDB, Pinecone, Weaviate), Module 12 (Hugging Face Transformers), Module 13 (LangGraph & Agents), dan Module 14 (CrewAI). Strukturnya sama dengan modul sebelumnya: satu file per sub-bab, plus `NN_exercises.py` berisi solusi soal latihan.
+
+**Phase 4-6** melanjutkan struktur yang sama: satu folder per phase, satu folder per module/project, dan satu file per sub-bab. Phase 4 membahas RAG dan memory, Phase 5 membahas deployment serta observability, sedangkan Phase 6 berisi tiga aplikasi portfolio end-to-end.
 
 > **Status Phase 3:** semua file sudah lolos pengecekan syntax (`py_compile`), dan bagian logika yang tidak butuh library eksternal sudah dites dengan mock. Tapi library Phase 3 (langchain, llama-index, chromadb, transformers, langgraph, crewai, dll.) belum di-install saat kode ditulis, jadi **belum pernah dijalankan dengan library aslinya**. Setiap file akan mencetak pesan "package belum terpasang" dan keluar dengan rapi kalau library-nya belum ada. Bagian yang butuh API key atau mengunduh model besar dijelaskan di `# NOTE:` pada header tiap file.
 

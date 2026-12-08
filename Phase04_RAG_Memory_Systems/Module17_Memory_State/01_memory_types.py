@@ -1,0 +1,12 @@
+"""Module 17.1 - Memory strategy catalogue."""
+
+MEMORY_TYPES = {
+    "window": "Recent turn pairs for short conversations",
+    "summary": "Compressed older context for medium conversations",
+    "entity": "Structured facts about people, products, and concepts",
+    "vector": "Semantic retrieval over long conversation histories",
+}
+
+if __name__ == "__main__":
+    for name, use in MEMORY_TYPES.items():
+        print(f"{name}: {use}")

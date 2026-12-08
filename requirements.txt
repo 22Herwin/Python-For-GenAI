@@ -64,3 +64,13 @@ langgraph
 
 # Module 14 - CrewAI
 crewai>=1.14
+
+# ── Phase 4-6 - RAG, deployment, and portfolio projects ─────────────────────
+rank-bm25
+streamlit
+fastapi
+uvicorn
+python-multipart
+requests
+pdfplumber
+pytest

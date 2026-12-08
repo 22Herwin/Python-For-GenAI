@@ -1,0 +1,7 @@
+{
+  "summary": {
+    "faithfulness": 0.85,
+    "answer_relevance": 0.88,
+    "hallucination": 0.92
+  }
+}

@@ -1,0 +1,6 @@
+crewai
+langchain-openai
+fastapi
+uvicorn
+streamlit
+requests
