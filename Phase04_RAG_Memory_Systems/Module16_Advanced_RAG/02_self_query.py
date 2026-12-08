@@ -31,4 +31,7 @@ def self_query_parse(query: str, parser) -> ParsedQuery:
 
 if __name__ == "__main__":
     parsed = ParsedQuery(semantic_query="RAG tutorial", filters=[MetadataFilter(field="year", operator="gte", value=2024)])
-    print(apply_filters_to_chroma(parsed.filters))
+    print("=== Self-Query with Metadata Filters ===")
+    print(f"Semantic query: {parsed.semantic_query}")
+    print(f"Parsed filters: {parsed.filters}")
+    print(f"Chroma filter:  {apply_filters_to_chroma(parsed.filters)}")

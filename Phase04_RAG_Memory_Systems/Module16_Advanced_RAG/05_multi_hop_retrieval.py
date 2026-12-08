@@ -18,3 +18,29 @@ def multi_hop_rag(question: str, retrieve: Callable[[str, int], list], plan_foll
             break
         queries.append(follow_up)
     return {"chunks": chunks, "hops": len(queries), "queries_used": queries}
+
+
+if __name__ == "__main__":
+    from types import SimpleNamespace
+
+    knowledge = {
+        "Who created Python and where did he work?": [SimpleNamespace(doc_id="python", chunk_index=0, text="Python was created by Guido van Rossum.")],
+        "Where did Guido van Rossum work?": [SimpleNamespace(doc_id="guido", chunk_index=0, text="Guido van Rossum worked at Google, Dropbox, and Microsoft.")],
+    }
+
+    def retrieve(query: str, k: int) -> list:
+        return knowledge.get(query, [])[:k]
+
+    def plan_follow_up(question: str, chunks: list) -> str | None:
+        return "Where did Guido van Rossum work?" if len(chunks) == 1 else None
+
+    question = "Who created Python and where did he work?"
+    result = multi_hop_rag(question, retrieve, plan_follow_up)
+    print("=== Iterative Multi-Hop Retrieval ===")
+    print(f"Question: {question}")
+    print(f"Hops used: {result['hops']}")
+    for hop, query in enumerate(result["queries_used"], 1):
+        print(f"Hop {hop}: {query}")
+    print("\nEvidence:")
+    for chunk in result["chunks"]:
+        print(f"- [{chunk.doc_id}] {chunk.text}")

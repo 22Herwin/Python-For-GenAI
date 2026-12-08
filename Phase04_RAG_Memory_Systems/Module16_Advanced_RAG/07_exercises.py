@@ -27,3 +27,21 @@ def save_eval_csv(results: list, output: str = "data/rag_eval.csv") -> Path:
             writer.writeheader()
             writer.writerows(rows)
     return path
+
+
+if __name__ == "__main__":
+    cases = [
+        {"query": "RAG", "relevant_ids": ["d1", "d2"]},
+        {"query": "BM25", "relevant_ids": ["d3"]},
+    ]
+    methods = {
+        "dense": lambda query, k: ["d1", "d4", "d5"] if query == "RAG" else ["d4", "d3", "d2"],
+        "hybrid": lambda query, k: ["d2", "d1", "d4"] if query == "RAG" else ["d3", "d4", "d2"],
+    }
+    scores = compare_retrievers(cases, methods)
+    print("=== Retriever Comparison Exercise ===")
+    print(f"Test cases: {len(cases)}")
+    print("Metric: mean Precision@3\n")
+    for name, score in scores.items():
+        print(f"{name:>8}: {score:.3f}")
+    print(f"\nBest method: {max(scores, key=scores.get)}")

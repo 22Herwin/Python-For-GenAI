@@ -23,4 +23,10 @@ def reciprocal_rank_fusion(ranked_lists: list[list[RankedResult]], k: int = 60, 
 if __name__ == "__main__":
     dense = [RankedResult("a", "RAG overview", .9), RankedResult("b", "BM25", .7)]
     sparse = [RankedResult("b", "BM25", 12), RankedResult("a", "RAG overview", 8)]
-    print(reciprocal_rank_fusion([dense, sparse]))
+    fused = reciprocal_rank_fusion([dense, sparse])
+    print("=== Reciprocal Rank Fusion ===")
+    print("Dense ranking:  a -> b")
+    print("Sparse ranking: b -> a")
+    print("\nFused results:")
+    for rank, result in enumerate(fused, 1):
+        print(f"{rank}. {result.id} score={result.score:.6f} - {result.text}")

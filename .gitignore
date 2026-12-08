@@ -27,6 +27,20 @@ Phase03_GenAI_Libraries/Module10_LlamaIndex/data/
 Phase03_GenAI_Libraries/Module11_VectorDatabases/data/
 Phase03_GenAI_Libraries/Module12_HuggingFace/data/
 
+# Phase 04 local indexes, memory databases, and evaluation output.
+Phase04_RAG_Memory_Systems/Module15_RAG_Fundamentals/data/chroma_module15/
+Phase04_RAG_Memory_Systems/Module16_Advanced_RAG/data/
+Phase04_RAG_Memory_Systems/Module17_Memory_State/data/
+
+# Phase 05 local logs, databases, and generated evaluation output.
+Phase05_Deployment_Production/Module19_FastAPI/data/
+Phase05_Deployment_Production/Module20_Evaluation_Observability/data/generated/
+
+# Phase 06 local indexes and session databases.
+Phase06_Portfolio_Projects/Project01_AI_Research_Assistant/data/chroma_db/*
+!Phase06_Portfolio_Projects/Project01_AI_Research_Assistant/data/chroma_db/.gitkeep
+Phase06_Portfolio_Projects/Project02_Autonomous_AI_Agent/data/*.db
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

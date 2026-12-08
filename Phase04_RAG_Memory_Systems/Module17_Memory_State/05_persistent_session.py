@@ -46,3 +46,28 @@ class PersistentSession:
 
     def close(self) -> None:
         self.connection.close()
+
+
+if __name__ == "__main__":
+    db_path = "data/demo_sessions.db"
+    session_id = "module17-demo"
+    session = PersistentSession(db_path, session_id)
+    session.connection.execute("DELETE FROM messages WHERE session_id=?", (session_id,))
+    session.connection.execute("DELETE FROM entities WHERE session_id=?", (session_id,))
+    session.connection.execute("DELETE FROM summaries WHERE session_id=?", (session_id,))
+    session.connection.commit()
+    session.add_message("user", "My name is Herwin.")
+    session.add_message("assistant", "Nice to meet you, Herwin.")
+    session.upsert_entity("Herwin", "PERSON", {"interest": "RAG"})
+    session.save_summary("Herwin is learning retrieval-augmented generation.")
+    session.close()
+
+    restored = PersistentSession(db_path, session_id)
+    exported = restored.export()
+    print("=== Persistent SQLite Session ===")
+    print(f"Database:          {db_path}")
+    print(f"Session restored:  {exported['session_id']}")
+    print(f"Messages restored: {len(exported['messages'])}")
+    print(f"Entities restored: {len(exported['entities'])}")
+    print(f"Summary:           {exported['summary']}")
+    restored.close()

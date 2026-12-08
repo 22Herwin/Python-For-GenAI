@@ -33,3 +33,22 @@ class MemoryManager:
         if output:
             Path(output).write_text(json.dumps(data, indent=2), encoding="utf-8")
         return data
+
+
+if __name__ == "__main__":
+    class DemoSession:
+        def __init__(self, user_id: str):
+            self.user_id = user_id
+
+        def export(self) -> dict:
+            return {"user_id": self.user_id, "messages": [{"role": "user", "content": "Remember my RAG project."}]}
+
+    manager = MemoryManager(DemoSession)
+    herwin = manager.get("herwin")
+    other = manager.get("student-02")
+    exported = manager.export_session("herwin")
+    print("=== Multi-User Memory Manager Exercise ===")
+    print(f"Active sessions: {len(manager.sessions)}")
+    print(f"User isolation:  {herwin is not other}")
+    print(f"Exported user:   {exported['user_id']}")
+    print(f"Message count:   {len(exported['messages'])}")

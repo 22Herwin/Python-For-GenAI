@@ -34,3 +34,20 @@ class WindowMemory:
 
     def __len__(self) -> int:
         return len(self.messages)
+
+
+if __name__ == "__main__":
+    memory = WindowMemory(max_turns=2)
+    memory.add("user", "My name is Herwin.")
+    memory.add("assistant", "Nice to meet you, Herwin.")
+    memory.add("user", "I am learning RAG with Python.")
+    memory.add("assistant", "I will remember that for this conversation.")
+    memory.add("user", "What am I learning?")
+    memory.add("assistant", "You are learning RAG with Python.")
+    print("=== Rolling Window Memory ===")
+    print(f"Configured turns:  {memory.max_turns}")
+    print(f"Messages retained: {len(memory)}")
+    print(f"Token estimate:    {memory.token_estimate()}")
+    print("\nCurrent window:")
+    for message in memory.get_messages():
+        print(f"{message['role']:>9}: {message['content']}")

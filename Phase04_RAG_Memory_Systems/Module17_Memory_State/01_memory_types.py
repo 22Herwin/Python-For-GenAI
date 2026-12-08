@@ -8,5 +8,6 @@ MEMORY_TYPES = {
 }
 
 if __name__ == "__main__":
+    print("=== Memory Strategy Catalogue ===")
     for name, use in MEMORY_TYPES.items():
-        print(f"{name}: {use}")
+        print(f"{name:>7}: {use}")

@@ -41,3 +41,20 @@ class HybridSearchEngine:
         scores = self.alpha * dense + (1 - self.alpha) * sparse
         indices = np.argsort(scores)[::-1][:k]
         return [(self.docs[int(index)], float(scores[index])) for index in indices]
+
+
+if __name__ == "__main__":
+    documents = [
+        HybridDocument("d1", "RAG combines retrieval with language model generation.", [1.0, 0.2, 0.0]),
+        HybridDocument("d2", "BM25 performs sparse keyword retrieval.", [0.1, 1.0, 0.0]),
+        HybridDocument("d3", "Banana bread is baked in an oven.", [0.0, 0.1, 1.0]),
+    ]
+    engine = HybridSearchEngine(alpha=0.6)
+    engine.add_documents(documents)
+    query = "RAG retrieval and generation"
+    results = engine.search(query, [1.0, 0.3, 0.0], k=3)
+    print("=== Hybrid Search: BM25 + Dense Vectors ===")
+    print("Alpha: 0.6 dense / 0.4 sparse")
+    print(f"Query: {query}\n")
+    for rank, (document, score) in enumerate(results, 1):
+        print(f"{rank}. {document.id} score={score:.4f} - {document.text}")

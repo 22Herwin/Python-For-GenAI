@@ -12,4 +12,10 @@ def recommend_memory_strategy(expected_turns_per_session: int, sessions_per_user
 
 
 if __name__ == "__main__":
-    print(recommend_memory_strategy(500, 20, True, True))
+    inputs = {"expected_turns_per_session": 500, "sessions_per_user": 20, "needs_entity_tracking": True, "privacy_sensitive": True}
+    result = recommend_memory_strategy(**inputs)
+    print("=== Memory Architecture Decision Helper ===")
+    print(f"Input:      {inputs}")
+    print(f"Primary:    {result['primary']}")
+    print(f"Strategies: {', '.join(result['strategies'])}")
+    print(f"Storage:    {result['storage']}")
