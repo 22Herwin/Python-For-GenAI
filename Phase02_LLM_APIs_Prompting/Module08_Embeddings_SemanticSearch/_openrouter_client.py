@@ -15,7 +15,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).with_name(".env"))
+load_dotenv(Path(__file__).with_name(".env"))               # per-module override (optional)
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")   # shared project-root .env
 
 OMNIROUTE_BASE_URL = os.getenv("OMNIROUTE_BASE_URL", "http://127.0.0.1:20128/v1").rstrip("/")
 _USE_OMNIROUTE = bool(os.getenv("OMNIROUTE_API_KEY"))

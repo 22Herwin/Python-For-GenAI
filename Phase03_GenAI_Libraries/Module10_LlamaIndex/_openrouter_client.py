@@ -25,7 +25,8 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).with_name(".env"))
+load_dotenv(Path(__file__).with_name(".env"))               # per-module override (optional)
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")   # shared project-root .env
 
 # Windows consoles default to a codepage (e.g. cp1252) that can't print every
 # Unicode character a model might return. Force UTF-8 stdout so a print() of

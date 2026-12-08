@@ -20,7 +20,8 @@ from typing import Callable
 import numpy as np
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).with_name(".env"))
+load_dotenv(Path(__file__).with_name(".env"))               # per-module override (optional)
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")   # shared project-root .env
 
 DATA_DIR = Path(__file__).parent / "data"
 DATA_DIR.mkdir(exist_ok=True)
