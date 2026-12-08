@@ -26,7 +26,7 @@ class JobManager:
     async def run(self, job_id: str) -> None:
         job = self.jobs[job_id]; job.status = JobStatus.RUNNING; job.progress.append("Pipeline started")
         try:
-            result = await asyncio.get_running_loop().run_in_executor(None, build_crew(job.brief, job.model).kickoff)
+            result = await asyncio.get_running_loop().run_in_executor(None, lambda: build_crew(job.brief, job.model).kickoff())
             job.result, job.status = str(result), JobStatus.COMPLETED; job.progress.append("Pipeline completed")
         except Exception as exc:
             job.error, job.status = str(exc), JobStatus.FAILED

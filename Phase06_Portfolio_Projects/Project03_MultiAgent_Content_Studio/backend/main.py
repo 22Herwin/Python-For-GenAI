@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from backend.crew import ContentBrief
+from backend.crew import ContentBrief, default_model
 from backend.jobs import JobManager, JobStatus
 
 @asynccontextmanager
@@ -17,12 +17,12 @@ class ContentRequest(BaseModel):
     tone: str = "professional"
     target_words: int = Field(default=800, ge=300, le=3000)
     primary_keyword: str = Field(min_length=2, max_length=100)
-    model: str = "gpt-4o"
+    model: str | None = None
 
 @app.post("/jobs", status_code=202)
 async def create(body: ContentRequest, tasks: BackgroundTasks):
     brief = ContentBrief(body.topic, body.audience, body.tone, body.target_words, body.primary_keyword)
-    job_id = app.state.jobs.create(brief, body.model); tasks.add_task(app.state.jobs.run, job_id); return {"job_id": job_id}
+    job_id = app.state.jobs.create(brief, body.model or default_model()); tasks.add_task(app.state.jobs.run, job_id); return {"job_id": job_id}
 
 @app.get("/jobs/{job_id}")
 def get(job_id: str):

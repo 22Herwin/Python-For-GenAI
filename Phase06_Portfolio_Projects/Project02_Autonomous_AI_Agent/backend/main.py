@@ -1,12 +1,23 @@
 import json
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from backend.agent import AutonomousAgent
 from backend.models import QueryRequest, QueryResponse
 from backend.memory import SessionMemory
 
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(PROJECT_DIR / ".env")
+load_dotenv(PROJECT_DIR.parents[1] / ".env")
+
 def anthropic_llm(system: str, messages: list[dict]):
+    if os.getenv("AMANAI_API_KEY"):
+        from openai import OpenAI
+        client = OpenAI(api_key=os.environ["AMANAI_API_KEY"], base_url=os.getenv("AMANAI_BASE_URL", "https://api.amanai.sh/v1"))
+        response = client.chat.completions.create(model=os.getenv("AMANAI_CHAT_MODEL", "amanai/claude-sonnet-5.5"), max_tokens=1024, messages=[{"role": "system", "content": system}] + messages)
+        return response.choices[0].message.content or ""
     import anthropic
     response = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"]).messages.create(model="claude-sonnet-4-5", max_tokens=1024, system=system, messages=messages)
     return response.content[0].text

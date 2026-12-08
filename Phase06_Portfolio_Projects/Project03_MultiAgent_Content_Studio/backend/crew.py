@@ -1,5 +1,14 @@
 import os
 from dataclasses import dataclass
+from pathlib import Path
+from dotenv import load_dotenv
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(PROJECT_DIR / ".env")
+load_dotenv(PROJECT_DIR.parents[1] / ".env")
+
+def default_model() -> str:
+    return os.getenv("AMANAI_CHAT_MODEL", "amanai/claude-sonnet-5.5") if os.getenv("AMANAI_API_KEY") else "gpt-4o"
 
 @dataclass
 class ContentBrief:
@@ -9,10 +18,13 @@ class ContentBrief:
     target_words: int
     primary_keyword: str
 
-def build_crew(brief: ContentBrief, model: str = "gpt-4o"):
-    from crewai import Agent, Crew, Process, Task
-    from langchain_openai import ChatOpenAI
-    llm = ChatOpenAI(model=model, api_key=os.environ["OPENAI_API_KEY"], temperature=.7)
+def build_crew(brief: ContentBrief, model: str | None = None):
+    from crewai import LLM, Agent, Crew, Process, Task
+    model = model or default_model()
+    if os.getenv("AMANAI_API_KEY"):
+        llm = LLM(model=f"openai/{model}", api_key=os.environ["AMANAI_API_KEY"], base_url=os.getenv("AMANAI_BASE_URL", "https://api.amanai.sh/v1"), temperature=.7)
+    else:
+        llm = LLM(model=f"openai/{model}", api_key=os.environ["OPENAI_API_KEY"], temperature=.7)
     roles = [
         ("Senior Content Researcher", "Create an accurate research brief"),
         ("Expert Content Writer", f"Write a {brief.target_words}-word {brief.tone} article"),

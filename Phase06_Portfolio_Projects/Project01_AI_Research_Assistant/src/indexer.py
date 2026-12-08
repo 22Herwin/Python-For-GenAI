@@ -1,17 +1,16 @@
-import os
 from pathlib import Path
 import chromadb
-from openai import OpenAI
+from src.config import embedding_model, openai_client
 from src.ingestion import ingest_file
 
 class ResearchIndex:
     def __init__(self, persist_dir: str = "data/chroma_db"):
         Path(persist_dir).mkdir(parents=True, exist_ok=True)
         self.collection = chromadb.PersistentClient(path=persist_dir).get_or_create_collection("research_docs", metadata={"hnsw:space": "cosine"})
-        self.openai = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        self.openai = openai_client()
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        response = self.openai.embeddings.create(model="text-embedding-3-small", input=texts)
+        response = self.openai.embeddings.create(model=embedding_model(), input=texts)
         return [item.embedding for item in sorted(response.data, key=lambda item: item.index)]
 
     def add_file(self, path: str, source_name: str | None = None) -> int:

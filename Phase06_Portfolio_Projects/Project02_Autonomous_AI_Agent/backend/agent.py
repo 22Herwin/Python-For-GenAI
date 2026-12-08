@@ -1,9 +1,35 @@
 """LangGraph-style ReAct loop kept provider-neutral for easier testing."""
 
+import inspect
 import json
+import re
 from backend.tools import TOOLS
 
-SYSTEM = "Use tools when useful. Return JSON tool calls as {tool, arguments}; otherwise return a final answer."
+def describe_tools() -> str:
+    lines = []
+    for name, function in TOOLS.items():
+        parameters = [p for p in inspect.signature(function).parameters if p != "session_id"]
+        lines.append(f"- {name}({', '.join(parameters)}): {inspect.getdoc(function) or 'no description'}")
+    return "\n".join(lines)
+
+SYSTEM = (
+    "You are an autonomous agent with these tools:\n" + describe_tools() + "\n\n"
+    'To use a tool, reply with ONLY a JSON object: {"tool": "<name>", "arguments": {...}}. '
+    "You will then receive 'Tool result: ...'. Call one tool per reply. "
+    "When you have the final answer, reply in plain text without JSON."
+)
+
+def parse_command(output: str):
+    """Return the first tool-call dict in the reply, or None for a plain final answer."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", output.strip())
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", text):
+        try: command, _ = decoder.raw_decode(text, match.start())
+        except json.JSONDecodeError: continue
+        if isinstance(command, dict) and "tool" in command: return command
+    try: command = json.loads(text)
+    except json.JSONDecodeError: return None
+    return command if isinstance(command, dict) else None
 
 class AutonomousAgent:
     def __init__(self, llm, max_iterations: int = 15): self.llm, self.max_iterations = llm, max_iterations
@@ -12,8 +38,8 @@ class AutonomousAgent:
         for iteration in range(1, self.max_iterations + 1):
             output = self.llm(SYSTEM, messages)
             if isinstance(output, str):
-                try: command = json.loads(output)
-                except json.JSONDecodeError: return {"answer": output, "tool_calls": calls, "iterations": iteration}
+                command = parse_command(output)
+                if command is None: return {"answer": output, "tool_calls": calls, "iterations": iteration}
             else: command = output
             if "tool" not in command: return {"answer": command.get("answer", str(command)), "tool_calls": calls, "iterations": iteration}
             name, arguments = command["tool"], dict(command.get("arguments", {}))

@@ -24,11 +24,15 @@ def python_repl(code: str) -> str:
     finally: os.unlink(path)
 
 def web_search(query: str) -> str:
+    """Search the web (mock results until a real provider is wired in)."""
     return json.dumps([{"title": f"Mock result for {query}", "url": "https://example.com", "snippet": "Replace this mock with Brave, Serper, or Tavily."}])
 
-def get_datetime() -> str: return datetime.now().isoformat(timespec="seconds")
+def get_datetime() -> str:
+    """Return the current local date and time in ISO format."""
+    return datetime.now().isoformat(timespec="seconds")
 NOTES: dict[str, list[dict]] = {}
 def save_note(title: str, content: str, session_id: str = "default") -> str:
+    """Save a titled note for this session."""
     NOTES.setdefault(session_id, []).append({"title": title, "content": content}); return f"Saved '{title}'"
 def get_notes(session_id: str) -> list[dict]: return NOTES.get(session_id, [])
 
