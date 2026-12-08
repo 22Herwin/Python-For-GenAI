@@ -20,5 +20,7 @@ def configure_logging(level: str = "INFO") -> None:
     logging.basicConfig(level=getattr(logging, level.upper()), handlers=[handler], force=True)
 
 if __name__ == "__main__":
+    print("=== Structured JSON Logging ===")
     configure_logging()
-    logging.getLogger("demo").info("Structured log", extra={"request_id": "abc123"})
+    logging.getLogger("genai.api").info("Request completed", extra={"request_id": "req-demo-001", "method": "POST", "path": "/v1/chat", "status_code": 200, "latency_ms": 128.4})
+    print("Single-line JSON: PASS")

@@ -20,3 +20,17 @@ class RegressionSuite:
             if old is not None and old - score > threshold:
                 regressions.append({"metric": metric, "baseline": old, "current": score, "drop": round(old - score, 4)})
         return regressions
+
+
+if __name__ == "__main__":
+    suite = RegressionSuite()
+    passing = {"summary": {"faithfulness": .84, "answer_relevance": .87, "hallucination": .91}}
+    failing = {"summary": {"faithfulness": .70, "answer_relevance": .87, "hallucination": .80}}
+    passing_regressions = suite.compare(passing)
+    failing_regressions = suite.compare(failing)
+    print("=== Evaluation Regression Testing ===")
+    print(f"Baseline metrics: {suite.baseline['summary']}")
+    print(f"Passing run regressions: {len(passing_regressions)}")
+    print(f"Degraded run regressions: {len(failing_regressions)}")
+    for regression in failing_regressions:
+        print(f"- {regression['metric']}: {regression['baseline']:.2f} -> {regression['current']:.2f} (drop={regression['drop']:.2f})")

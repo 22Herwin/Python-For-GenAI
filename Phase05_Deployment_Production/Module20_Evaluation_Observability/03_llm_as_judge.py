@@ -22,3 +22,23 @@ def eval_answer_relevance(question: str, answer: str, judge) -> EvalScore:
 
 def eval_hallucination(answer: str, context: str, judge) -> EvalScore:
     return evaluate("absence of hallucination", f"Context:\n{context}\nAnswer:\n{answer}", judge)
+
+
+if __name__ == "__main__":
+    scores = {"faithfulness": (.94, "Every claim is supported by context."), "answer relevance": (.90, "The response directly answers the question."), "absence of hallucination": (.96, "No unsupported facts were introduced.")}
+
+    def judge(dimension: str, payload: str) -> tuple[float, str]:
+        return scores[dimension]
+
+    question = "What does RAG do?"
+    context = "RAG retrieves relevant evidence before generation."
+    answer = "RAG retrieves evidence before generating an answer."
+    results = {
+        "faithfulness": eval_faithfulness(answer, context, judge),
+        "answer relevance": eval_answer_relevance(question, answer, judge),
+        "hallucination safety": eval_hallucination(answer, context, judge),
+    }
+    print("=== LLM-as-Judge Evaluation ===")
+    for dimension, result in results.items():
+        print(f"{dimension:21} score={result.score:.2f} passed={result.passed}")
+        print(f"  Reason: {result.reasoning}")

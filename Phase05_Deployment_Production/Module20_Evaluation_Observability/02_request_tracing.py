@@ -37,3 +37,18 @@ class Tracer:
 
     def get_trace(self, trace_id: str) -> list[Span]:
         return [span for span in self.spans if span.trace_id == trace_id]
+
+
+if __name__ == "__main__":
+    tracer = Tracer()
+    with tracer.span("rag.request", model="amanai/claude-sonnet-5.5") as root:
+        time.sleep(.01)
+        with tracer.span("embedding", trace_id=root.trace_id, parent_id=root.span_id, dimensions=1024):
+            time.sleep(.005)
+        with tracer.span("generation", trace_id=root.trace_id, parent_id=root.span_id):
+            time.sleep(.008)
+    print("=== In-Process Request Tracing ===")
+    print(f"Trace ID: {root.trace_id}")
+    print(f"Spans:    {len(tracer.get_trace(root.trace_id))}")
+    for span in tracer.get_trace(root.trace_id):
+        print(f"- {span.name:12} status={span.status} duration={span.duration_ms:.2f} ms parent={span.parent_id or '-'}")

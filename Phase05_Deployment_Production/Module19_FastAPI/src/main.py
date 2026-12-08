@@ -4,20 +4,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from openai import AsyncOpenAI
-from anthropic import AsyncAnthropic
 from dotenv import load_dotenv
 from src.routers import chat, embeddings, health, rag
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".env"))
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.openai = AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY", "not-set"))
-    app.state.anthropic = AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", "not-set"))
+    app.state.openai = AsyncOpenAI(
+        api_key=os.environ.get("AMANAI_API_KEY", os.environ.get("OPENAI_API_KEY", "not-set")),
+        base_url=os.environ.get("AMANAI_BASE_URL") or None,
+    )
     app.state.start_time, app.state.requests_total = time.time(), 0
     yield
     await app.state.openai.close()
-    await app.state.anthropic.close()
 
 app = FastAPI(title="GenAI Backend API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:8501").split(","), allow_methods=["GET", "POST"], allow_headers=["*"])

@@ -30,3 +30,18 @@ class CostAttribution:
 
 def should_sample(rate: float = .1, rng: random.Random | None = None) -> bool:
     return (rng or random).random() < rate
+
+
+if __name__ == "__main__":
+    attribution = CostAttribution()
+    attribution.record(CostEvent("session-a", "amanai/claude-sonnet-5.5", 1200, 300, 7.5, 37.5))
+    attribution.record(CostEvent("session-a", "amanai/bge-m3", 500, 0, .75, 0))
+    attribution.record(CostEvent("session-b", "amanai/gpt-5.6-sol", 900, 200, 10, 50))
+    rng = random.Random(7)
+    samples = sum(should_sample(.25, rng) for _ in range(20))
+    print("=== Cost Attribution and Evaluation Sampling ===")
+    print(f"Recorded events:       {len(attribution.events)}")
+    print(f"Session A cost units:  {attribution.by_session('session-a'):.6f}")
+    print(f"Session B cost units:  {attribution.by_session('session-b'):.6f}")
+    print(f"Daily totals:          {attribution.daily()}")
+    print(f"Hallucination samples: {samples}/20 at 25% target rate")
