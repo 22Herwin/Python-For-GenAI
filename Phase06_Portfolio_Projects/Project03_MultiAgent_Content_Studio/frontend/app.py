@@ -15,6 +15,7 @@ with st.sidebar:
     generate = st.button("Generate Article", disabled=not(topic and keyword))
 progress, article = st.columns([1, 2])
 if generate:
+    st.session_state.pop("article", None)
     try:
         response = requests.post(f"{backend}/jobs", json={"topic":topic,"primary_keyword":keyword,"audience":audience,"tone":tone,"target_words":words}, timeout=10); response.raise_for_status(); job_id=response.json()["job_id"]
         with requests.get(f"{backend}/jobs/{job_id}/stream", stream=True, timeout=600) as stream:
@@ -22,6 +23,9 @@ if generate:
                 if line and line.startswith("data: "):
                     data=json.loads(line[6:])
                     if data["type"]=="progress": progress.info(data["message"])
-                    elif data["type"]=="done": article.markdown(data["result"]); st.download_button("Download Markdown",data["result"],file_name="article.md"); break
+                    elif data["type"]=="done": st.session_state.article = data["result"]; break
                     elif data["type"]=="error": article.error(data["message"]); break
     except requests.RequestException as exc: st.error(f"Backend error: {exc}")
+if st.session_state.get("article"):
+    article.markdown(st.session_state.article)
+    article.download_button("Download Markdown", st.session_state.article, file_name="article.md", mime="text/markdown")
